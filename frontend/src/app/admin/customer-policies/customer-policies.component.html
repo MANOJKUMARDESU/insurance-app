@@ -1,0 +1,71 @@
+<div class="min-h-screen bg-gradient-to-b from-[#bbf5ee] via-[#d1f7ee] to-[#a7e9c1] p-8 flex justify-center">
+  <div class="max-w-7xl w-full bg-white rounded-3xl shadow-xl p-12">
+
+    <button
+      (click)="goBack()"
+      class="mb-6 px-4 py-2 rounded bg-[#72cead] text-white hover:bg-[#60ba97] transition shadow"
+    >
+      ← Back to Dashboard
+    </button>
+
+    <h2 class="text-3xl font-bold text-gray-800 mb-8">All Purchased Policies</h2>
+
+    <div class="overflow-x-auto rounded-lg">
+      <table class="min-w-full text-left border border-gray-300 rounded-lg divide-y divide-gray-200">
+        <thead class="bg-[#bbf5ee]">
+          <tr>
+            <th class="px-6 py-3 font-semibold text-gray-700">User Policy ID</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Code</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Title</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Start Date</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">End Date</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Status</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Premium Paid</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Nominee</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Assign Agent</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of policies" class="bg-white hover:bg-[#d1f7ee] transition">
+            <td class="px-6 py-3 border-t border-gray-200 text-sm font-medium text-gray-800">{{ p._id || 'N/A' }}</td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm font-medium text-[#72cead]">{{ p.policyProductId?.code || 'N/A' }}</td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ p.policyProductId?.title || 'N/A' }}</td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ p.startDate | date:'mediumDate' }}</td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ p.endDate | date:'mediumDate' }}</td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm font-semibold">{{ p.status }}</td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ p.premiumPaid | currency }}</td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ p.nominee?.name || '-' }} ({{ p.nominee?.relation || '-' }})</td>
+
+            <td class="px-6 py-3 border-t border-gray-200 text-sm">
+              <select
+                [(ngModel)]="selectedAgentIdMap[p._id]"
+                class="border rounded px-2 py-1 w-full"
+              >
+                <option [value]="''" disabled>Select Agent</option>
+                <option *ngFor="let agent of agents" [value]="agent._id">
+                  {{ agent.name }} ({{ agent.email }})
+                </option>
+              </select>
+            </td>
+
+            <td class="border px-4 py-2">
+              <button
+                class="bg-[#72cead] text-white px-5 py-2 rounded font-semibold shadow hover:bg-[#24a080] transition"
+                (click)="assignAgent(p)"
+              >
+                Assign
+              </button>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="policies.length === 0">
+            <td colspan="10" class="text-center p-8 text-gray-500">No purchased policies found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>

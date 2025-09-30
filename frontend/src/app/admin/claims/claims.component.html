@@ -1,0 +1,137 @@
+<div class="min-h-screen bg-gradient-to-b from-[#bbf5ee] via-[#d1f7ee] to-[#a7e9c1] p-8 flex justify-center">
+  <div class="w-full max-w-[1280px] bg-white rounded-3xl shadow-xl p-14">
+    <button
+      (click)="goBack()"
+      class="mb-6 px-4 py-2 rounded bg-[#72cead] text-white hover:bg-[#60ba97] transition shadow"
+    >
+      ← Back to Dashboard
+    </button>
+
+    <h2 class="text-3xl font-bold text-gray-800 mb-8">Claims Management</h2>
+
+    <div class="overflow-x-auto rounded-lg">
+      <table class="min-w-full text-left border border-gray-300 rounded-lg divide-y divide-gray-200">
+        <thead class="bg-[#bbf5ee]">
+          <tr>
+            <th class="px-6 py-3 font-semibold text-gray-700">Claim ID</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">User Name</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Policy ID</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Amount</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Status</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Incident Date</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let claim of claims" class="bg-white hover:bg-[#d1f7ee] transition">
+            <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ claim._id }}</td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ claim.userId?.name }}</td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ claim.userPolicyId?._id }}</td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ claim.amountClaimed | currency }}</td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm font-semibold text-center">
+              <span class="inline-flex items-center space-x-2">
+                <span 
+                  class="w-3 h-3 rounded-full inline-block"
+                  [ngClass]="{
+                    'bg-yellow-400': claim.status === 'PENDING',
+                    'bg-green-500': claim.status === 'APPROVED',
+                    'bg-red-500': claim.status === 'REJECTED'
+                  }"
+                ></span>
+                <span
+                  [ngClass]="{
+                    'text-yellow-800': claim.status === 'PENDING',
+                    'text-green-700': claim.status === 'APPROVED',
+                    'text-red-700': claim.status === 'REJECTED'
+                  }"
+                  class="uppercase text-xs tracking-wider"
+                >
+                  {{ claim.status }}
+                </span>
+              </span>
+            </td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ claim.incidentDate | date:'mediumDate' }}</td>
+            <td class="px-6 py-3 border-t border-gray-200">
+              <button
+                class="bg-[#72cead] text-white px-5 py-2 rounded font-semibold shadow hover:bg-[#24a080] transition"
+                (click)="viewClaimDetails(claim._id)">
+                View Details
+              </button>
+            </td>
+          </tr>
+          <tr *ngIf="claims.length === 0">
+            <td colspan="7" class="text-center p-8 text-gray-500">No claims found.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Claim Details Modal -->
+<div *ngIf="showClaimDetails" class="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
+  <div class="bg-white rounded-2xl p-8 w-[700px] max-w-full shadow-lg relative">
+    <button class="absolute top-2 right-2 text-gray-600" (click)="closeModal()">✖</button>
+    <h3 class="text-xl font-bold mb-2">Claim Details</h3>
+    <div>
+      <p><strong>Claim ID:</strong> {{ selectedClaim?._id }}</p>
+      <p><strong>User:</strong> {{ selectedClaim?.userId?.name }} ({{ selectedClaim?.userId?.email }})</p>
+      <p><strong>Policy:</strong> {{ selectedClaim?.userPolicyId?._id }}</p>
+      <p><strong>Incident Date:</strong> {{ selectedClaim?.incidentDate | date:'mediumDate' }}</p>
+      <p><strong>Description:</strong> {{ selectedClaim?.description }}</p>
+      <p><strong>Amount Claimed:</strong> {{ selectedClaim?.amountClaimed | currency }}</p>
+      <p class="flex items-center space-x-2"><strong>Status:</strong>
+        <span
+          class="w-3 h-3 rounded-full inline-block"
+          [ngClass]="{
+            'bg-yellow-400': selectedClaim?.status === 'PENDING',
+            'bg-green-500': selectedClaim?.status === 'APPROVED',
+            'bg-red-500': selectedClaim?.status === 'REJECTED'
+          }"
+        ></span>
+        <span
+          [ngClass]="{
+            'text-yellow-800': selectedClaim?.status === 'PENDING',
+            'text-green-700': selectedClaim?.status === 'APPROVED',
+            'text-red-700': selectedClaim?.status === 'REJECTED'
+          }"
+          class="ml-1 uppercase font-medium"
+        >{{ selectedClaim?.status }}</span>
+      </p>
+      <p><strong>Decision Notes:</strong> {{ selectedClaim?.decisionNotes || '-' }}</p>
+    </div>
+
+    <div class="mt-6 flex justify-end">
+      <button
+        class="bg-green-600 text-white px-3 py-1 rounded mr-3"
+        *ngIf="!updateStatusMode"
+        (click)="openUpdateStatusForm()"
+      >
+        Update Status
+      </button>
+      <button class="bg-gray-400 text-white px-3 py-1 rounded" (click)="closeModal()">Close</button>
+    </div>
+    
+    <!-- Update Status Form -->
+    <form *ngIf="updateStatusMode" class="mt-4" (ngSubmit)="updateClaimStatus()">
+      <label>Status</label>
+      <select [(ngModel)]="statusForm.status" name="status" class="w-full border rounded px-3 py-2 mb-3">
+        <option value="APPROVED">APPROVED</option>
+        <option value="REJECTED">REJECTED</option>
+        <option value="PENDING">PENDING</option>
+      </select>
+      <label>Decision Notes</label>
+      <textarea
+        [(ngModel)]="statusForm.notes"
+        name="notes"
+        class="w-full border rounded px-3 py-2 mb-3"
+        rows="2"
+        placeholder="Enter decision notes (optional)"
+      ></textarea>
+      <div class="flex justify-end">
+        <button type="submit" class="bg-green-600 text-white px-3 py-1 rounded mr-2">Save</button>
+        <button type="button" class="bg-gray-400 text-white px-3 py-1 rounded" (click)="closeModal()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>

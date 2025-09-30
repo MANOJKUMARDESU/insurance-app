@@ -1,0 +1,67 @@
+<section class="min-h-screen bg-gradient-to-b from-[#bbf5ee] via-[#d1f7ee] to-[#a7e9c1] p-8 flex flex-col items-center">
+  <div class="bg-white rounded-3xl shadow-xl max-w-6xl w-full p-10 space-y-12 transition-all duration-400 ease-in-out">
+
+    <h2 class="text-4xl font-extrabold text-gray-900">All Policies</h2>
+
+    <ul class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+      <li *ngFor="let policy of policies"
+          (click)="viewPolicyDetails(policy._id)"
+          class="p-6 rounded-2xl bg-white shadow hover:shadow-lg transform hover:scale-105 transition cursor-pointer flex flex-col justify-between">
+        <div>
+          <h3 class="text-lg font-semibold text-[#72cead] mb-1">{{ policy.code }}</h3>
+          <p class="text-gray-700 font-medium">{{ policy.title }}</p>
+        </div>
+        <p class="text-gray-500 mt-4 font-semibold">Premium: {{ policy.premium | currency }}</p>
+      </li>
+    </ul>
+
+    <div *ngIf="selectedPolicy" class="p-8 bg-[#d1f7ee] rounded-3xl shadow-inner max-w-2xl w-full mx-auto space-y-6">
+      <h3 class="text-3xl font-bold text-gray-800 text-center">{{ selectedPolicy.title }} Details</h3>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[#1f2937] font-semibold">
+        <p><strong>Code:</strong> {{ selectedPolicy.code }}</p>
+        <p><strong>Premium:</strong> {{ selectedPolicy.premium | currency }}</p>
+        <p><strong>Description:</strong> {{ selectedPolicy.description }}</p>
+        <p><strong>Term (Months):</strong> {{ selectedPolicy.termMonths }}</p>
+        <p><strong>Minimum Sum Insured:</strong> {{ selectedPolicy.minSumInsured | currency }}</p>
+        <p><strong>Created At:</strong> {{ selectedPolicy.createdAt | date:'medium' }}</p>
+      </div>
+
+      <form (ngSubmit)="purchasePolicy()" #purchaseForm="ngForm" class="space-y-6 max-w-lg mx-auto">
+        <div>
+          <label for="startDate" class="block mb-2 text-gray-700 font-medium">Start Date</label>
+          <input type="date" id="startDate" name="startDate" required [(ngModel)]="purchaseData.startDate"
+                 class="block w-full rounded-lg border border-gray-300 focus:ring-4 focus:ring-[#72cead] px-4 py-3 transition" />
+        </div>
+
+        <div>
+          <label for="premiumPaid" class="block mb-2 text-gray-700 font-medium">Premium Paid</label>
+          <input type="number" id="premiumPaid" name="premiumPaid" required [(ngModel)]="purchaseData.premiumPaid"
+                 class="block w-full rounded-lg border border-gray-300 focus:ring-4 focus:ring-[#72cead] px-4 py-3 transition" />
+        </div>
+
+        <div>
+          <label class="block mb-2 text-gray-700 font-medium">Nominee</label>
+          <input type="text" name="nomineeName" placeholder="Name" required [(ngModel)]="purchaseData.nominee.name"
+                 class="block w-full rounded-lg border border-gray-300 focus:ring-4 focus:ring-[#72cead] px-4 py-3 mb-4 transition" />
+          <input type="text" name="nomineeRelation" placeholder="Relation" required [(ngModel)]="purchaseData.nominee.relation"
+                 class="block w-full rounded-lg border border-gray-300 focus:ring-4 focus:ring-[#72cead] px-4 py-3 transition" />
+        </div>
+
+        <div>
+          <label for="agent" class="block mb-2 text-gray-700 font-medium">Assign Agent (optional)</label>
+          <select id="agent" name="agent" [(ngModel)]="purchaseData.assignedAgentId"
+                  class="block w-full rounded-lg border border-gray-300 focus:ring-4 focus:ring-[#72cead] px-4 py-3 transition">
+            <option value="">-- Select Agent --</option>
+            <option *ngFor="let agent of agents" [value]="agent._id">{{ agent.name }}</option>
+          </select>
+        </div>
+
+        <button type="submit" [disabled]="!purchaseForm.form.valid"
+                class="w-full rounded-xl bg-[#72cead] hover:bg-[#60ba97] text-white font-bold py-3 shadow-lg transition-transform active:scale-95 disabled:opacity-60"
+        >
+          Purchase Policy
+        </button>
+      </form>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,48 @@
+<div class="min-h-screen bg-gradient-to-b from-[#bbf5ee] via-[#d1f7ee] to-[#a7e9c1] p-8 flex justify-center">
+  <div class="w-full max-w-[1200px] bg-white rounded-3xl shadow-xl p-14">
+    <button
+      (click)="goBack()"
+      class="mb-6 px-4 py-2 rounded bg-[#72cead] text-white hover:bg-[#60ba97] transition shadow"
+    >
+      ← Back to Dashboard
+    </button>
+    <div *ngIf="errorMessage" class="mb-6 text-red-600 font-semibold border border-red-300 rounded-lg p-4 bg-red-50">
+      {{ errorMessage }}
+    </div>
+
+    <h2 class="text-3xl font-bold text-gray-800 mb-8">Summary</h2>
+    <div *ngIf="summary" class="mb-14 space-y-3 text-gray-700 text-lg">
+      <p><span class="font-semibold text-gray-900">Users:</span> {{ summary.users }}</p>
+      <p><span class="font-semibold text-gray-900">Purchased Policies:</span> {{ summary.purchasedPolicies }}</p>
+      <p><span class="font-semibold text-gray-900">Claims:</span> {{ summary.claims }}</p>
+    </div>
+
+    <h2 class="text-3xl font-bold text-gray-800 mb-8">Audit Logs</h2>
+
+    <div *ngIf="auditLogs.length === 0" class="text-gray-500 mb-8">No audit logs found.</div>
+
+    <div *ngIf="auditLogs.length > 0" class="overflow-x-auto rounded-lg">
+      <table class="min-w-full text-left border border-gray-300 rounded-lg divide-y divide-gray-200">
+        <thead class="bg-[#bbf5ee]">
+          <tr>
+            <th class="px-6 py-3 font-semibold text-gray-700">Action</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Actor ID</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Details</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">IP</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Timestamp</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let log of auditLogs" class="bg-white hover:bg-[#d1f7ee] transition">
+            <td class="px-6 py-3 border-t border-gray-200 text-sm font-medium text-gray-800">{{ log.action }}</td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ log.actorId }}</td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm whitespace-pre-wrap font-mono text-xs leading-snug">{{ log.details | json }}</td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ log.ip }}</td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ log.timestamp | date:'medium' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>

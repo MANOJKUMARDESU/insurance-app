@@ -1,0 +1,80 @@
+<div class="min-h-screen bg-gradient-to-b from-[#bbf5ee] via-[#d1f7ee] to-[#a7e9c1] p-8 flex justify-center">
+  <div class="w-full max-w-[1200px] bg-white rounded-3xl shadow-xl p-14">
+
+    <h2 class="text-3xl font-bold text-gray-800 mb-8">Agent Customer Claims</h2>
+
+    <div *ngIf="loading" class="mb-4 text-gray-500">Loading claims...</div>
+    <div *ngIf="!loading && claims.length === 0" class="mb-4 text-gray-500">No claims found.</div>
+
+    <div class="mb-4 text-red-600 font-semibold" *ngIf="message">{{ message }}</div>
+
+    <div class="overflow-x-auto" *ngIf="claims.length > 0">
+      <table class="min-w-full text-left border border-gray-300 rounded-lg divide-y divide-gray-200">
+        <thead class="bg-[#bbf5ee]">
+          <tr>
+            <th class="px-6 py-3 font-semibold text-gray-700">Customer Name</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Policy ID</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Incident Date</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Description</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Amount Claimed</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Status</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Decision Notes</th>
+            <th class="px-6 py-3 font-semibold text-gray-700">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let claim of claims" class="bg-white hover:bg-[#d1f7ee] transition">
+            <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ claim.userId?.name }}</td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ claim.userPolicyId?._id }}</td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ claim.incidentDate | date:'shortDate' }}</td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ claim.description }}</td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ claim.amountClaimed | currency }}</td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm text-center font-semibold">
+              <span class="inline-flex items-center gap-2">
+                <span
+                  class="w-3 h-3 rounded-full inline-block"
+                  [ngClass]="{
+                    'bg-yellow-400': claim.status === 'PENDING',
+                    'bg-green-500': claim.status === 'APPROVED',
+                    'bg-red-500': claim.status === 'REJECTED'
+                  }"
+                ></span>
+                <span
+                  [ngClass]="{
+                    'text-yellow-800': claim.status === 'PENDING',
+                    'text-green-800': claim.status === 'APPROVED',
+                    'text-red-800': claim.status === 'REJECTED'
+                  }"
+                  class="uppercase tracking-wide"
+                >
+                  {{ claim.status }}
+                </span>
+              </span>
+            </td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm">
+              <textarea
+                *ngIf="claim.status === 'PENDING'"
+                placeholder="Decision notes (optional)"
+                [(ngModel)]="decisionNotesMap[claim._id]"
+                rows="2"
+                class="w-full border rounded p-2 resize-none"
+              ></textarea>
+              <span *ngIf="claim.status !== 'PENDING'" class="text-gray-700">{{ claim.decisionNotes || '---' }}</span>
+            </td>
+            <td class="px-6 py-3 border-t border-gray-200 text-sm text-center">
+              <button
+                *ngIf="claim.status === 'PENDING'"
+                (click)="approveClaim(claim._id)"
+                [disabled]="updatingClaimId === claim._id"
+                class="bg-[#72cead] hover:bg-[#24a080] text-white font-semibold px-5 py-2 rounded shadow transition disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {{ updatingClaimId === claim._id ? 'Approving...' : 'Approve' }}
+              </button>
+              <span *ngIf="claim.status !== 'PENDING'" class="text-gray-500">-</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

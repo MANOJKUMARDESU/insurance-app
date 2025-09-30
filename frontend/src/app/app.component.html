@@ -1,0 +1,61 @@
+<nav class="bg-[#bbf5ee] text-gray-700 flex items-center justify-between px-6 py-4 shadow-md rounded-b-lg">
+  <div class="flex items-center space-x-3">
+    <svg class="h-7 w-7 text-[#72cead]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+    </svg>
+    <span class="font-bold text-xl text-gray-800">Secure<span class="text-[#72cead]">Life</span> Insurance</span>
+  </div>
+  <div class="space-x-6" *ngIf="isLoggedIn(); else guestLinks">
+    <ng-container [ngSwitch]="getUserRole()">
+      
+      <!-- Admin links -->
+      <ng-container *ngSwitchCase="'admin'">
+        <a href="/admin" class="font-medium hover:text-[#60ba97] transition">Dashboard</a>
+        <a href="/allpurchasedpolicies" class="font-medium hover:text-[#60ba97] transition">Purchased Policies</a>
+        <a href="/customer-claims" class="font-medium hover:text-[#60ba97] transition">Claims</a>
+        <a href="/audit-records" class="font-medium hover:text-[#60ba97] transition">Records</a>
+        <a href="/about" class="font-medium hover:text-[#60ba97] transition">About</a>
+        <a href="/contact" class="font-medium hover:text-[#60ba97] transition">Contact</a>
+        <a href="#" (click)="logout()" class="font-medium px-4 py-2 rounded bg-[#72cead] text-white hover:bg-[#60ba97] transition">Logout</a>
+      </ng-container>
+      
+      <!-- Agent links -->
+      <ng-container *ngSwitchCase="'agent'">
+        <a href="/agent" class="font-medium hover:text-[#60ba97] transition">Dashboard</a>
+        <a href="/agent-customer-claims" class="font-medium hover:text-[#60ba97] transition">Approve claims</a>
+        <a href="/about" class="font-medium hover:text-[#60ba97] transition">About</a>
+        <a href="/contact" class="font-medium hover:text-[#60ba97] transition">Contact</a>
+        <a href="#" (click)="logout()" class="font-medium px-4 py-2 rounded bg-[#72cead] text-white hover:bg-[#60ba97] transition">Logout</a>
+      </ng-container>
+      
+      <!-- Customer links -->
+      <ng-container *ngSwitchCase="'customer'">
+        <a href="/customer" class="font-medium hover:text-[#60ba97] transition">Dashboard</a>
+        <a href="/mypolicies" class="font-medium hover:text-[#60ba97] transition">My Policies</a>
+        <a href="/myclaims" class="font-medium hover:text-[#60ba97] transition">My Claims</a>
+        <a href="/payments" class="font-medium hover:text-[#60ba97] transition">Payments</a>
+        <a href="/about" class="font-medium hover:text-[#60ba97] transition">About</a>
+        <a href="/contact" class="font-medium hover:text-[#60ba97] transition">Contact</a>
+        <a href="#" (click)="logout()" class="font-medium px-4 py-2 rounded bg-[#72cead] text-white hover:bg-[#60ba97] transition">Logout</a>
+      </ng-container>
+      
+      <!-- Default fallback for any other role -->
+      <ng-container *ngSwitchDefault>
+        <a href="#" (click)="logout()" class="font-medium px-4 py-2 rounded bg-[#72cead] text-white hover:bg-[#60ba97] transition">Logout</a>
+      </ng-container>
+      
+    </ng-container>
+  </div>
+  
+  <ng-template #guestLinks>
+    <div class="space-x-6">
+      <a href="/about" class="font-medium hover:text-[#60ba97] transition">About</a>
+      <a href="/contact" class="font-medium hover:text-[#60ba97] transition">Contact</a>
+      <a href="/login" class="font-medium px-4 py-2 rounded bg-[#72cead] text-white hover:bg-[#60ba97] transition">Log In</a>
+      <a href="/signup" class="font-medium px-4 py-2 rounded bg-[#72cead] text-white hover:bg-[#60ba97] transition">Signup</a>
+    </div>
+  </ng-template>
+</nav>
+
+
+<router-outlet></router-outlet>

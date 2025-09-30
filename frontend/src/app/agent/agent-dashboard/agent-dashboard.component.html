@@ -1,0 +1,89 @@
+<div class="min-h-screen bg-gradient-to-b from-[#bbf5ee] via-[#d1f7ee] to-[#a7e9c1] p-8 flex justify-center">
+  <div class="w-full max-w-[1200px] bg-white rounded-3xl shadow-xl p-14">
+
+    <h2 class="text-3xl font-bold text-gray-800 mb-8">Agent Dashboard</h2>
+
+    <!-- Customers Section -->
+    <section>
+      <h3 class="text-xl font-bold text-[#24a080] mb-3">Customers</h3>
+      <div *ngIf="loadingCustomers" class="mb-2 text-gray-500">Loading customers...</div>
+      <div *ngIf="!loadingCustomers && customers.length === 0" class="mb-4 text-gray-500">No customers found.</div>
+      <ul class="space-y-2 mb-6">
+        <li
+          *ngFor="let customer of customers"
+          (click)="selectCustomer(customer)"
+          class="cursor-pointer px-5 py-3 rounded transition border border-transparent hover:border-[#72cead] hover:bg-[#e3fcf2] text-gray-800 font-medium"
+          [ngClass]="{
+            'border-[#24a080] bg-[#d1f7ee] shadow-inner font-semibold': customer === selectedCustomer
+          }"
+        >
+          {{ customer.name }} <span class="text-sm text-gray-500">({{ customer.email }})</span>
+        </li>
+      </ul>
+    </section>
+
+    <hr class="my-6" />
+
+    <!-- Policies Section -->
+    <section *ngIf="selectedCustomer">
+      <h3 class="text-xl font-bold text-[#24a080] mb-3">
+        Policies of <span class="text-gray-800">{{ selectedCustomer.name }}</span>
+      </h3>
+      <div *ngIf="loadingPolicies" class="mb-2 text-gray-500">Loading policies...</div>
+      <div *ngIf="!loadingPolicies && policies.length === 0" class="mb-4 text-gray-500">No policies found.</div>
+
+      <div class="overflow-x-auto mt-3">
+        <table *ngIf="policies.length > 0" class="min-w-full text-left border border-gray-300 rounded-lg divide-y divide-gray-200">
+          <thead class="bg-[#bbf5ee]">
+            <tr>
+              <th class="px-6 py-3 font-semibold text-gray-700">Title</th>
+              <th class="px-6 py-3 font-semibold text-gray-700">Description</th>
+              <th class="px-6 py-3 font-semibold text-gray-700">Premium</th>
+              <th class="px-6 py-3 font-semibold text-gray-700">Term (months)</th>
+              <th class="px-6 py-3 font-semibold text-gray-700">Status</th>
+              <th class="px-6 py-3 font-semibold text-gray-700">Start Date</th>
+              <th class="px-6 py-3 font-semibold text-gray-700">End Date</th>
+              <th class="px-6 py-3 font-semibold text-gray-700">Nominee</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let policy of policies" class="bg-white hover:bg-[#d1f7ee] transition">
+              <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ policy.policyProductId?.title }}</td>
+              <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ policy.policyProductId?.description }}</td>
+              <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ policy.policyProductId?.premium }}</td>
+              <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ policy.policyProductId?.termMonths }}</td>
+              <td class="px-6 py-3 border-t border-gray-200 text-sm font-semibold text-center">
+                <span class="inline-flex items-center gap-2">
+                  <span
+                    class="w-3 h-3 rounded-full inline-block"
+                    [ngClass]="{
+                      'bg-yellow-400': policy.status === 'PENDING',
+                      'bg-green-500': policy.status === 'APPROVED',
+                      'bg-red-500': policy.status === 'REJECTED'
+                    }"
+                  ></span>
+                  <span
+                    [ngClass]="{
+                      'text-yellow-800': policy.status === 'PENDING',
+                      'text-green-800': policy.status === 'APPROVED',
+                      'text-red-800': policy.status === 'REJECTED'
+                    }"
+                    class="font-semibold tracking-wide"
+                  >
+                    {{ policy.status }}
+                  </span>
+                </span>
+              </td>
+              <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ policy.startDate | date:'shortDate' }}</td>
+              <td class="px-6 py-3 border-t border-gray-200 text-sm">{{ policy.endDate | date:'shortDate' }}</td>
+              <td class="px-6 py-3 border-t border-gray-200 text-sm">
+                {{ policy.nominee?.name }} <span class="text-gray-500">({{ policy.nominee?.relation }})</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <div class="mt-6 text-red-600 font-semibold" *ngIf="message">{{ message }}</div>
+  </div>
+</div>
